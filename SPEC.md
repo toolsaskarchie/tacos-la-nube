@@ -40,7 +40,7 @@ Hoy todo llega por WhatsApp. La app crece en dos pasos, con el mismo código y u
 ## 4 · Restricciones
 
 - Todo en español, pensado primero para un teléfono de 360 px de ancho.
-- Node.js 18 o más nuevo, **sin dependencias**.
+- Node.js 18 o más nuevo. **Una sola dependencia, desde el Nivel 5:** `pg`, el cliente de PostgreSQL, con su versión fija en `package-lock.json`. En el Mundo 1 (sin `DATABASE_URL`) la app no la carga.
 - Cumple el [contrato de la app](./docs/contrato-app.md): puerto por `PORT` (80 en el servidor), modo por `ORDER_MODE`, `GET /health`, configuración solo por variables de entorno, logs en JSON, semilla del menú, apagado limpio.
 - Ningún secreto en el código ni en el repositorio.
 - Corre en un solo servidor EC2 en el Mundo 1; los datos viven en archivos JSON en `DATA_DIR`.
@@ -51,6 +51,7 @@ Hoy todo llega por WhatsApp. La app crece en dos pasos, con el mismo código y u
 |---|---|---|
 | **Monolito modular**: un solo proceso con tres módulos (menú, pedidos, clientes) que solo se hablan por funciones públicas. | Dos personas, una sucursal: un solo despliegue es lo más simple de operar. Los módulos separados permiten partirlo después (Mundo 4) sin reescribir. | Si el servidor cae, cae todo. |
 | **El acceso a datos en un solo archivo** (`src/lib/store.js`). | Pasar de archivos a RDS (Nivel 5) cambia ese archivo, no la app. | Archivos JSON no aguantan dos servidores a la vez. |
+| **`pg` como única dependencia** (decidido el 29 nov, para el Nivel 5). Con `DATABASE_URL`, los pedidos van a PostgreSQL en RDS; sin ella, siguen en `DATA_DIR`. | Hablar con PostgreSQL a mano (su protocolo, TLS, el pool de conexiones) es mucho código para equivocarse; `pg` es el cliente que usa casi todo Node. Cambia `store.js` y nada más, como prometía la decisión anterior. | El servidor tiene que instalarla (`npm ci --omit=dev` al arrancar), y el `store` pasa a ser asíncrono: los módulos esperan sus respuestas. |
 | **El precio sale del menú del servidor**, nunca del navegador. | Nadie puede pedir tacos a $1 editando la página. | — |
 | **WhatsApp como segunda puerta**, con un enlace `wa.me` y el texto ya armado. | Los clientes ya piden así; no hay que integrar nada ni guardar un número en el código. | Ese pedido no entra al tablero de cocina. |
 | **Mapa de Google Maps incrustado**, sin llave de API. | Es el mapa que los clientes ya usan, y «Cómo llegar» abre su app de mapas. | Depende de Google; si el iframe no carga, queda la dirección escrita. |
