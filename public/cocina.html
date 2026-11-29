@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cocina · Tacos La Nube</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="picado" aria-hidden="true"></div>
+  <header class="bar">
+    <span class="brand"><img class="logo" src="/img/logo.svg" alt=""><span><b>Cocina</b><small>Tacos La Nube · pedidos de hoy, se actualiza solo</small></span></span>
+    <span class="pill" id="clock"></span>
+  </header>
+  <main class="kitchen-main"><div id="orders" class="board"></div></main>
+  <script type="module">
+    import { ICONS } from '/img/icons.js';
+    const tag = (cls, icon, text) => { const t = el('span', 'tag ' + cls); const i = el('span', 'ico'); i.innerHTML = ICONS[icon]; t.append(i, document.createTextNode(text)); return t; };
+    const box = document.querySelector('#orders');
+    const COLS = [
+      { title: 'Nuevos', has: (o) => o.status === 'Confirmado' },
+      { title: 'En preparación', has: (o) => o.status === 'En preparación' },
+      { title: 'Listos y en camino', has: (o) => ['Listo para recoger', 'En camino'].includes(o.status) || (o.status === 'Recogido' && o.mode === 'entrega') },
+    ];
+    const NEXT = { Confirmado: 'Empezar', 'En preparación': 'Marcar listo',
+      Recogido: 'Salió a entregar', 'Listo para recoger': 'Entregado al cliente', 'En camino': 'Entregado' };
+    const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    const mins = (iso) => Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+    async function load() {
+      const list = await (await fetch('/api/orders')).json();
+      box.textContent = '';
+      for (const col of COLS) {
+        const orders = list.filter(col.has).reverse();
+        const c = el('section', 'col'); const h = el('h2', null, col.title); h.append(el('span', 'n', orders.length)); c.append(h);
+        for (const o of orders) {
+          const t = el('article', 'ticket card');
+          const top = el('div', 'top'); top.append(el('span', 'who', o.customerName), el('span', 'id', `#${o.id}`));
+          const ul = el('ul'); o.lines.forEach((l) => ul.append(el('li', null, `${l.qty} × ${l.name}`)));
+          const m = mins(o.createdAt);
+          const tags = el('div', 'tags');
+          tags.append(tag('mode-' + o.mode, o.mode, o.mode === 'entrega' ? 'A domicilio' : 'Recoger'), tag(m >= 15 ? 'late' : '', 'reloj', `${m} min`));
+          const next = o.mode === 'entrega' && o.status === 'En preparación' ? 'Entregar al repartidor' : NEXT[o.status];
+          const b = el('button', 'btn', next || 'Avanzar'); b.type = 'button';
+          b.onclick = async () => { b.disabled = true; await fetch(`/api/orders/${o.id}/advance`, { method: 'POST' }); load(); };
+          t.append(top, ul, tags, b); c.append(t);
+        }
+        if (!orders.length) c.append(el('p', 'none', 'Nada por aquí.'));
+        box.append(c);
+      }
+      document.querySelector('#clock').textContent = new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
+    }
+    load(); setInterval(load, 5000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "taqueria-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "La app de pedidos de Tacos La Nube, la taquería de Maya y Mia: un monolito modular para el Mundo 1 de Nube, pieza por pieza.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node src/server.js", "seed": "node scripts/seed.js", "test": "node --test" }
+}

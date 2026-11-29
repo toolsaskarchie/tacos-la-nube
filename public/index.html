@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#E4007C">
+  <title>Tacos La Nube · Pedidos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="picado" aria-hidden="true"></div>
+  <header class="bar">
+    <a class="brand" href="/"><img class="logo" src="/img/logo.svg" alt=""><span><b>Tacos La Nube</b><small>de Maya y Mia · Sucursal Centro</small></span></a>
+    <span class="pill">Pide en línea</span>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="hero-text">
+      <p class="kicker">¡Órale, ya llegaron!</p>
+      <h1>Tacos al pastor recién salidos del trompo</h1>
+      <p>Elige tus tacos, paga al recoger o al recibir, y sigue tu pedido en vivo.</p>
+    </div>
+    <img class="hero-art" src="/img/pastor.svg" alt="Un taco al pastor con piña, cebolla y cilantro">
+  </section>
+  <div class="tiles" aria-hidden="true"></div>
+
+  <main>
+    <section id="track" class="track card" hidden>
+      <p class="eyebrow">Tu pedido</p>
+      <h2 id="track-id"></h2>
+      <p id="track-now" class="now"></p>
+      <ol id="track-steps" class="timeline"></ol>
+      <ul id="track-lines" class="lines"></ul>
+      <a class="btn ghost" href="/">Hacer otro pedido</a>
+    </section>
+
+    <div id="shop" class="shop">
+      <section class="catalog">
+        <nav id="cats" class="cats" aria-label="Categorías"></nav>
+        <div id="menu" class="menu"></div>
+      </section>
+
+      <aside class="panel card" id="panel">
+        <h2>Tu pedido</h2>
+        <ul id="cart" class="cart"><li class="empty">Aún no agregas nada.</li></ul>
+        <p class="total"><span>Total</span><b id="total">$0</b></p>
+        <form id="checkout">
+          <label>Nombre <input name="name" required maxlength="80" autocomplete="name" placeholder="¿A nombre de quién?"></label>
+          <label>Teléfono <input name="phone" required inputmode="tel" autocomplete="tel" placeholder="55 1234 5678"></label>
+          <fieldset class="seg"><legend>¿Cómo lo quieres?</legend>
+            <label><input type="radio" name="mode" value="recoger" checked><span data-icon="recoger">Paso a recoger</span></label>
+            <label><input type="radio" name="mode" value="entrega"><span data-icon="entrega">A domicilio</span></label>
+          </fieldset>
+          <button class="btn" type="submit">Confirmar pedido</button>
+          <a class="btn wa" id="whatsapp" href="https://wa.me/" target="_blank" rel="noopener"><span data-icon="whatsapp"></span>Pedir por WhatsApp</a>
+          <p id="msg" role="status"></p>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <a href="#panel" class="cartbar" id="cartbar" hidden><span id="cartbar-n">0</span> en tu pedido <b id="cartbar-total">$0</b></a>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
