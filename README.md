@@ -35,7 +35,10 @@ npm test           # prueba de humo y prueba del contrato
 
 ## En EC2
 
-`deploy/user-data.sh` instala Node en Amazon Linux 2023, baja la app y la deja corriendo como servicio en el puerto 8080. La ruta de Archie del Nivel 3 lo usa al crear el servidor.
+`deploy/user-data.sh` instala Node en Amazon Linux 2023, baja la app y la deja corriendo como servicio. Lee `ORDER_MODE` de Parameter Store (`/tacos-la-nube/order-mode`) cada vez que arranca.
+
+- **Nivel 3** (sin `SITE_DOMAIN`): la app atiende HTTP en el puerto 80. Es el catálogo con «Pide por WhatsApp», sin datos de clientes.
+- **Nivel 4** (`SITE_DOMAIN=<tu-apodo>.piezaporpieza.app`): Caddy atiende el 80 y el 443 con un certificado gratis de Let's Encrypt y pasa todo a la app en el 8080. Archie escribe el registro A que apunta a la IP elástica. Sin Archie: `SITE_DOMAIN=sslip` usa `<ip>.sslip.io`.
 
 ## A propósito, para aprender
 
