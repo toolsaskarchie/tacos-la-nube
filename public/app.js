@@ -81,23 +81,6 @@ async function showMenu() {
   renderCart();
 }
 
-// A small map from OpenStreetMap tiles, centered on the branch (plain images, no map library needed).
-function drawMap(box) {
-  const lat = Number(box.dataset.lat), lon = Number(box.dataset.lon), z = 16, T = 256;
-  const n = 2 ** z, x = (lon + 180) / 360 * n;
-  const r = lat * Math.PI / 180, y = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
-  const tx = Math.floor(x), ty = Math.floor(y);
-  const layer = document.createElement('span'); layer.className = 'tiles-layer';
-  for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) {
-    const im = document.createElement('img'); im.alt = ''; im.loading = 'lazy';
-    im.src = `https://tile.openstreetmap.org/${z}/${tx + dx}/${ty + dy}.png`;
-    im.style.left = `${(dx - (x - tx)) * T}px`; im.style.top = `${(dy - (y - ty)) * T}px`;
-    layer.append(im);
-  }
-  box.prepend(layer);
-}
-const mapBox = document.querySelector('#map');
-if (mapBox) drawMap(mapBox);
 
 document.querySelectorAll('[data-icon]').forEach((e) => e.prepend(iconEl(e.dataset.icon)));
 

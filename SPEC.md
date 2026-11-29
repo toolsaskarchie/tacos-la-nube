@@ -4,7 +4,7 @@
 
 ## 1 · Objetivo
 
-Que los clientes de Tacos La Nube, la taquería de Maya y Mia (sucursal Centro), puedan **ver el menú y pedir desde el teléfono**, para recoger o con entrega a domicilio, y que **la cocina vea y avance los pedidos** sin papelitos.
+Que los clientes de Tacos La Nube, la taquería de Maya y Mia (sucursal Centro, en Tulum), puedan **ver el menú y pedir desde el teléfono**, para recoger o con entrega a domicilio, y que **la cocina vea y avance los pedidos** sin papelitos.
 
 Hoy casi todo llega por WhatsApp. La v1 no lo reemplaza: lo ordena. El cliente arma su pedido en la app y lo confirma ahí o lo manda por WhatsApp ya escrito.
 
@@ -21,7 +21,7 @@ Hoy casi todo llega por WhatsApp. La v1 no lo reemplaza: lo ordena. El cliente a
 
 1. **Menú y pedido** (`/`). Menú por categorías (Tacos, Antojitos, Aguas frescas, Bar), con ilustración, descripción corta y precio. El cliente suma y quita platillos, ve el total, deja nombre y teléfono, elige recoger o a domicilio y confirma. Recibe un número de pedido.
 2. **Pedir por WhatsApp.** Con el mismo carrito, un botón abre WhatsApp con el pedido ya escrito (platillos, total, modo, nombre).
-3. **Visítanos.** Debajo del pedido: dirección, horario, un mapa con la sucursal y un botón «Cómo llegar».
+3. **Visítanos.** Debajo del pedido: dirección (Tulum, Quintana Roo), horario, un mapa de Google Maps con la sucursal y un botón «Cómo llegar».
 4. **Estado del pedido** (`/?pedido=<id>`). Los pasos del pedido, el actual resaltado y la hora de cada cambio. Se actualiza solo.
 5. **Cocina** (`/cocina.html`). Tablero en tres columnas (Nuevos, En preparación, Listos y en camino). Cada pedido muestra su modo, los minutos que lleva y un botón para el siguiente paso. Se actualiza solo.
 
@@ -49,7 +49,7 @@ Hoy casi todo llega por WhatsApp. La v1 no lo reemplaza: lo ordena. El cliente a
 | **El acceso a datos en un solo archivo** (`src/lib/store.js`). | Pasar de archivos a RDS (Nivel 5) cambia ese archivo, no la app. | Archivos JSON no aguantan dos servidores a la vez. |
 | **El precio sale del menú del servidor**, nunca del navegador. | Nadie puede pedir tacos a $1 editando la página. | — |
 | **WhatsApp como segunda puerta**, con un enlace `wa.me` y el texto ya armado. | Los clientes ya piden así; no hay que integrar nada ni guardar un número en el código. | Ese pedido no entra al tablero de cocina. |
-| **Mapa con mosaicos de OpenStreetMap**, sin librería. | Carga en cualquier navegador, sin llaves ni costo. | Hay que citar a OpenStreetMap. |
+| **Mapa de Google Maps incrustado**, sin llave de API. | Es el mapa que los clientes ya usan, y «Cómo llegar» abre su app de mapas. | Depende de Google; si el iframe no carga, queda la dirección escrita. |
 | **La cocina sin inicio de sesión** en el Mundo 1. | Para aprender a protegerla después, con su propia lección. | Cualquiera con la dirección puede avanzar pedidos. |
 
 ## 6 · Reglas

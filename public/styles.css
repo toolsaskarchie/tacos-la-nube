@@ -84,14 +84,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 96px; }
 .visit h2 { margin: 0; font-size: 24px; }
 .visit p { margin: 0; display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 14.5px; }
 .visit .ico { color: var(--rosa); }
-.map { position: relative; display: block; border-radius: 14px; overflow: hidden; border: 2px solid var(--line); aspect-ratio: 4 / 3; background: var(--antojitos); }
-.tiles-layer { position: absolute; left: 50%; top: 50%; }
-.tiles-layer img { position: absolute; width: 256px; height: 256px; max-width: none; }
-.pin { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -34px 0 0 -17px; z-index: 1;
-  background: var(--rosa); border: 3px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 4px 10px rgba(0,0,0,.3); }
-.pin::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: #fff; }
-.osm { font-size: 11.5px !important; font-weight: 600 !important; color: var(--muted); }
-.osm a { color: inherit; }
+.map { border-radius: 14px; overflow: hidden; border: 2px solid var(--line); aspect-ratio: 4 / 3; background: var(--antojitos); }
+.map iframe { width: 100%; height: 100%; border: 0; display: block; }
 
 /* Order panel */
 .panel { padding: 20px; display: grid; gap: 14px; scroll-margin-top: 92px; border-top: 8px solid var(--rosa); }

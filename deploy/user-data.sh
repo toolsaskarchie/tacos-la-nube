@@ -3,7 +3,7 @@
 # Installs Node.js, fetches the app and runs it as a systemd service on port 8080.
 # APP_URL points at a release tarball of this repository (set by the golden path).
 set -euxo pipefail
-APP_URL="${APP_URL:-https://github.com/toolsaskarchie/tacos-la-nube/archive/refs/tags/v1.1.0.tar.gz}"
+APP_URL="${APP_URL:-https://github.com/toolsaskarchie/tacos-la-nube/archive/refs/tags/v1.2.0.tar.gz}"
 
 dnf install -y nodejs
 id taqueria >/dev/null 2>&1 || useradd --system --home /opt/taqueria taqueria
