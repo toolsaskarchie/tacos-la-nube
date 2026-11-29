@@ -51,7 +51,10 @@
       }
       document.querySelector('#clock').textContent = new Date().toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' });
     }
-    load(); setInterval(load, 5000);
+    const cfg = await (await fetch('/api/config')).json().catch(() => ({ orderMode: 'online' }));
+    if (cfg.orderMode === 'whatsapp') {
+      box.replaceChildren(el('p', 'none card ticket', 'Los pedidos llegan por WhatsApp. El tablero de la cocina se enciende con los pedidos en línea.'));
+    } else { load(); setInterval(load, 5000); }
   </script>
 </body>
 </html>

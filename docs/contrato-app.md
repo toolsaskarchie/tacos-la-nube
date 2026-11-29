@@ -25,6 +25,7 @@ Cada punto dice qué se pide, por qué, y cómo lo revisa la prueba de humo.
 | Variable | Desde | Para qué |
 |---|---|---|
 | `PORT` | Nivel 3 | Puerto donde escucha |
+| `ORDER_MODE` | Nivel 3 | `whatsapp` (catálogo con «Pide por WhatsApp») u `online` (pedidos en línea, Nivel 4). Si falta, `online`. En AWS viene de Parameter Store |
 | `DATA_DIR` | Nivel 3 | Carpeta de datos mientras hay un solo servidor (Niveles 3 y 4) |
 | `DATABASE_URL` | Nivel 5 | Conexión a RDS (la entrega Secrets Manager, no tú) |
 | `APP_VERSION` | Nivel 3 | La versión que reporta `/version` |

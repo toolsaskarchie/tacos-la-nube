@@ -148,5 +148,18 @@ $('#checkout').onsubmit = async (e) => {
   } catch (err) { $('#msg').textContent = err.message; btn.disabled = false; btn.textContent = 'Confirmar pedido'; }
 };
 
+// ORDER_MODE=whatsapp: a catalog. Only the menu and «Pide por WhatsApp»; no name, phone or online order.
+async function applyMode() {
+  let mode = 'online';
+  try { mode = (await api('/api/config')).orderMode; } catch {}
+  document.body.dataset.mode = mode;
+  if (mode !== 'whatsapp') return mode;
+  document.querySelectorAll('#checkout label:not(.seg label), #checkout button[type=submit]').forEach((e) => { e.hidden = true; });
+  document.querySelectorAll('#checkout input:not([type=radio])').forEach((e) => { e.required = false; });
+  const lead = document.querySelector('#hero p:not(.kicker)');
+  if (lead) lead.textContent = 'Elige tus tacos y pídelos por WhatsApp: te llega el pedido ya escrito.';
+  return mode;
+}
+
 const id = new URLSearchParams(location.search).get('pedido');
-if (id) track(id); else showMenu();
+applyMode().then((mode) => { if (id && mode === 'online') track(id); else showMenu(); });

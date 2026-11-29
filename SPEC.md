@@ -1,4 +1,4 @@
-# Tacos La Nube · especificación de la app (v1)
+# Tacos La Nube · especificación de la app (v1.3)
 
 > **Spec-driven development.** Este archivo es el acuerdo: qué construimos, para quién, con qué límites, qué decidimos y cómo sabemos que está listo. La app sigue al spec, no al revés. Si quieres cambiar la app, primero cambias el spec. Tu agente de IA lo lee antes de escribir código; tú lo usas para revisar lo que escribió.
 
@@ -6,7 +6,10 @@
 
 Que los clientes de Tacos La Nube, la taquería de Maya y Mia (sucursal Centro, en Tulum), puedan **ver el menú y pedir desde el teléfono**, para recoger o con entrega a domicilio, y que **la cocina vea y avance los pedidos** sin papelitos.
 
-Hoy casi todo llega por WhatsApp. La v1 no lo reemplaza: lo ordena. El cliente arma su pedido en la app y lo confirma ahí o lo manda por WhatsApp ya escrito.
+Hoy todo llega por WhatsApp. La app crece en dos pasos, con el mismo código y un solo interruptor de configuración, `ORDER_MODE`:
+
+- **`whatsapp`** (Nivel 3): un catálogo. El cliente ve el menú, arma su pedido y lo manda por WhatsApp ya escrito. La app no guarda datos de clientes.
+- **`online`** (Nivel 4, cuando WhatsApp ya no da abasto): el cliente confirma su pedido en la app, ve en qué va y la cocina lo avanza en su tablero. WhatsApp sigue como segunda puerta.
 
 ## 2 · Usuarios
 
@@ -19,11 +22,12 @@ Hoy casi todo llega por WhatsApp. La v1 no lo reemplaza: lo ordena. El cliente a
 
 **Sí entra:**
 
-1. **Menú y pedido** (`/`). Menú por categorías (Tacos, Antojitos, Aguas frescas, Bar), con ilustración, descripción corta y precio. El cliente suma y quita platillos, ve el total, deja nombre y teléfono, elige recoger o a domicilio y confirma. Recibe un número de pedido.
+0. **Modo de pedidos.** `ORDER_MODE=whatsapp` muestra solo el menú y «Pide por WhatsApp»: no hay formulario de nombre ni teléfono, la API de pedidos responde `404` y la cocina dice que los pedidos llegan por WhatsApp. `ORDER_MODE=online` enciende todo lo de abajo. Cambiar de modo no cambia el código: se cambia la variable y se reinicia la app.
+1. **Menú y pedido** (`/`), con `ORDER_MODE=online`. Menú por categorías (Tacos, Antojitos, Aguas frescas, Bar), con ilustración, descripción corta y precio. El cliente suma y quita platillos, ve el total, deja nombre y teléfono, elige recoger o a domicilio y confirma. Recibe un número de pedido.
 2. **Pedir por WhatsApp.** Con el mismo carrito, un botón abre WhatsApp con el pedido ya escrito (platillos, total, modo, nombre).
 3. **Visítanos.** Debajo del pedido: dirección (Tulum, Quintana Roo), horario, un mapa de Google Maps con la sucursal y un botón «Cómo llegar».
-4. **Estado del pedido** (`/?pedido=<id>`). Los pasos del pedido, el actual resaltado y la hora de cada cambio. Se actualiza solo.
-5. **Cocina** (`/cocina.html`). Tablero en tres columnas (Nuevos, En preparación, Listos y en camino). Cada pedido muestra su modo, los minutos que lleva y un botón para el siguiente paso. Se actualiza solo.
+4. **Estado del pedido** (`/?pedido=<id>`), con `ORDER_MODE=online`. Los pasos del pedido, el actual resaltado y la hora de cada cambio. Se actualiza solo.
+5. **Cocina** (`/cocina.html`), con `ORDER_MODE=online`. Tablero en tres columnas (Nuevos, En preparación, Listos y en camino). Cada pedido muestra su modo, los minutos que lleva y un botón para el siguiente paso. Se actualiza solo.
 
 **No entra en la v1** (llega en versiones siguientes del curso):
 
@@ -37,7 +41,7 @@ Hoy casi todo llega por WhatsApp. La v1 no lo reemplaza: lo ordena. El cliente a
 
 - Todo en español, pensado primero para un teléfono de 360 px de ancho.
 - Node.js 18 o más nuevo, **sin dependencias**.
-- Cumple el [contrato de la app](./docs/contrato-app.md): puerto por `PORT`, `GET /health`, configuración solo por variables de entorno, logs en JSON, semilla del menú, apagado limpio.
+- Cumple el [contrato de la app](./docs/contrato-app.md): puerto por `PORT` (80 en el servidor), modo por `ORDER_MODE`, `GET /health`, configuración solo por variables de entorno, logs en JSON, semilla del menú, apagado limpio.
 - Ningún secreto en el código ni en el repositorio.
 - Corre en un solo servidor EC2 en el Mundo 1; los datos viven en archivos JSON en `DATA_DIR`.
 
@@ -50,6 +54,7 @@ Hoy casi todo llega por WhatsApp. La v1 no lo reemplaza: lo ordena. El cliente a
 | **El precio sale del menú del servidor**, nunca del navegador. | Nadie puede pedir tacos a $1 editando la página. | — |
 | **WhatsApp como segunda puerta**, con un enlace `wa.me` y el texto ya armado. | Los clientes ya piden así; no hay que integrar nada ni guardar un número en el código. | Ese pedido no entra al tablero de cocina. |
 | **Mapa de Google Maps incrustado**, sin llave de API. | Es el mapa que los clientes ya usan, y «Cómo llegar» abre su app de mapas. | Depende de Google; si el iframe no carga, queda la dirección escrita. |
+| **`ORDER_MODE` en la configuración, no en el código** (`whatsapp` u `online`; si falta, `online`). | El negocio cambia de WhatsApp a pedidos en línea sin desplegar código nuevo: en AWS se cambia un parámetro y se reinicia la app. | Hay que reiniciar la app para que tome el cambio. |
 | **La cocina sin inicio de sesión** en el Mundo 1. | Para aprender a protegerla después, con su propia lección. | Cualquiera con la dirección puede avanzar pedidos. |
 
 ## 6 · Reglas
@@ -79,10 +84,13 @@ Hoy casi todo llega por WhatsApp. La v1 no lo reemplaza: lo ordena. El cliente a
 | `GET /health` | `200 { ok, uptimeSeconds }`. Lo usan Archie y el balanceador. |
 | `GET /version` | La versión que corre (`APP_VERSION`). |
 | `GET /api/menu` | El menú. |
+| `GET /api/config` | `{ orderMode }`: `whatsapp` u `online`. La página lo lee para saber qué mostrar. |
 | `POST /api/orders` | Crea un pedido: `{ customer: { name, phone }, mode, branch, items: [{ id, qty }] }` → `201` con el pedido. |
 | `GET /api/orders` | Los últimos 50 pedidos, el más nuevo primero. |
 | `GET /api/orders/:id` | Un pedido. |
 | `POST /api/orders/:id/advance` | Lo pasa al siguiente estado. |
+
+Con `ORDER_MODE=whatsapp`, las rutas `/api/orders…` responden `404` con un mensaje que manda a pedir por WhatsApp.
 
 Los errores responden JSON con un mensaje en español y el código correcto (`400`, `404`, `409`); un `500` no muestra detalles internos.
 
@@ -90,13 +98,15 @@ Los errores responden JSON con un mensaje en español y el código correcto (`40
 
 La v1 está lista cuando todo esto se cumple. Cada punto se puede comprobar.
 
-- [ ] `npm test` pasa: crea un pedido, lo avanza y rechaza un pedido vacío; revisa el contrato.
+- [ ] `npm test` pasa: crea un pedido, lo avanza y rechaza un pedido vacío; revisa el contrato y el modo WhatsApp.
 - [ ] `GET /api/menu` devuelve los 13 platillos, también si la semilla corre dos veces.
 - [ ] Un pedido para recoger y uno a domicilio recorren todos sus estados desde la cocina, y el cliente ve cada cambio sin recargar.
 - [ ] Un platillo que no existe, una cantidad de 0 o un teléfono corto responden `400` con un mensaje claro.
 - [ ] Con el carrito vacío, «Confirmar pedido» y «Pedir por WhatsApp» avisan en vez de enviar.
 - [ ] «Pedir por WhatsApp» abre un mensaje con los platillos, el total, el modo y el nombre.
 - [ ] El mapa muestra la sucursal y «Cómo llegar» abre las indicaciones.
+- [ ] Con `ORDER_MODE=whatsapp`, la página muestra solo el menú y «Pide por WhatsApp», no pide nombre ni teléfono, y `POST /api/orders` responde `404`.
+- [ ] Al cambiar `ORDER_MODE` a `online` y reiniciar la app, sin tocar el código, aparecen «Confirmar pedido», el estado del pedido y la cocina.
 - [ ] Todo se ve bien en un teléfono de 360 px y en modo oscuro.
 - [ ] Desplegada con la ruta de Archie, `GET /health` responde `200` desde internet.
 

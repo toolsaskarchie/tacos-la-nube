@@ -17,7 +17,8 @@ Los datos viven en archivos JSON (`DATA_DIR`). En el Mundo 2 solo cambia `src/li
 Necesitas Node.js 18 o más nuevo. Sin dependencias.
 
 ```
-npm start          # http://localhost:8080 · cocina en /cocina.html
+npm start                       # http://localhost:8080 · cocina en /cocina.html
+ORDER_MODE=whatsapp npm start   # el catálogo del Nivel 3: menú y «Pide por WhatsApp»
 npm run seed       # carga el menú (se puede correr varias veces)
 npm test           # prueba de humo y prueba del contrato
 ```
@@ -26,6 +27,7 @@ npm test           # prueba de humo y prueba del contrato
 
 - `GET /health`: lo revisa el balanceador (Mundo 2).
 - `GET /version`: la versión que corre (`APP_VERSION`), para comprobar un despliegue.
+- `GET /api/config`: `{ orderMode }`, para que la página sepa si pide por WhatsApp o en línea.
 - `GET /api/menu`
 - `POST /api/orders`: `{ customer: { name, phone }, mode: "recoger" | "entrega", branch: "Centro", items: [{ id, qty }] }`
 - `GET /api/orders`, `GET /api/orders/:id`
