@@ -42,6 +42,7 @@
         <div id="menu" class="menu"></div>
       </section>
 
+      <div class="side">
       <aside class="panel card" id="panel">
         <h2>Tu pedido</h2>
         <ul id="cart" class="cart"><li class="empty">Aún no agregas nada.</li></ul>
@@ -58,6 +59,17 @@
           <p id="msg" role="status"></p>
         </form>
       </aside>
+
+      <section class="visit card" aria-labelledby="visit-title">
+        <h2 id="visit-title">Visítanos</h2>
+        <p class="addr"><span data-icon="pin"></span>Sucursal Centro · Centro Histórico, Ciudad de México</p>
+        <p class="hours"><span data-icon="reloj"></span>Todos los días, de 1 p.m. a 11 p.m.</p>
+        <a class="map" id="map" href="https://www.google.com/maps/dir/?api=1&amp;destination=19.4378,-99.1335" target="_blank" rel="noopener"
+          data-lat="19.4378" data-lon="-99.1335" aria-label="Ver la sucursal Centro en el mapa"><span class="pin" aria-hidden="true"></span></a>
+        <p class="osm">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a></p>
+        <a class="btn ghost" id="directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=19.4378,-99.1335" target="_blank" rel="noopener">Cómo llegar</a>
+      </section>
+      </div>
     </div>
   </main>
 

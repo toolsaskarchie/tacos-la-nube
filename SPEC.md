@@ -1,0 +1,107 @@
+# Tacos La Nube · especificación de la app (v1)
+
+> **Spec-driven development.** Este archivo es el acuerdo: qué construimos, para quién, con qué límites, qué decidimos y cómo sabemos que está listo. La app sigue al spec, no al revés. Si quieres cambiar la app, primero cambias el spec. Tu agente de IA lo lee antes de escribir código; tú lo usas para revisar lo que escribió.
+
+## 1 · Objetivo
+
+Que los clientes de Tacos La Nube, la taquería de Maya y Mia (sucursal Centro), puedan **ver el menú y pedir desde el teléfono**, para recoger o con entrega a domicilio, y que **la cocina vea y avance los pedidos** sin papelitos.
+
+Hoy casi todo llega por WhatsApp. La v1 no lo reemplaza: lo ordena. El cliente arma su pedido en la app y lo confirma ahí o lo manda por WhatsApp ya escrito.
+
+## 2 · Usuarios
+
+| Quién | Qué necesita |
+|---|---|
+| Cliente | Ver el menú con precios, armar su pedido, confirmarlo y saber en qué va. Encontrar la sucursal. |
+| Cocina (Maya, Mia y su equipo) | Ver los pedidos nuevos, avanzarlos con un botón y saber cuánto llevan esperando. |
+
+## 3 · Alcance de la v1
+
+**Sí entra:**
+
+1. **Menú y pedido** (`/`). Menú por categorías (Tacos, Antojitos, Aguas frescas, Bar), con ilustración, descripción corta y precio. El cliente suma y quita platillos, ve el total, deja nombre y teléfono, elige recoger o a domicilio y confirma. Recibe un número de pedido.
+2. **Pedir por WhatsApp.** Con el mismo carrito, un botón abre WhatsApp con el pedido ya escrito (platillos, total, modo, nombre).
+3. **Visítanos.** Debajo del pedido: dirección, horario, un mapa con la sucursal y un botón «Cómo llegar».
+4. **Estado del pedido** (`/?pedido=<id>`). Los pasos del pedido, el actual resaltado y la hora de cada cambio. Se actualiza solo.
+5. **Cocina** (`/cocina.html`). Tablero en tres columnas (Nuevos, En preparación, Listos y en camino). Cada pedido muestra su modo, los minutos que lleva y un botón para el siguiente paso. Se actualiza solo.
+
+**No entra en la v1** (llega en versiones siguientes del curso):
+
+- Pagos en línea y cuentas de cliente.
+- Asignar repartidor y seguirlo en vivo en un mapa.
+- Más sucursales (Mundo 3).
+- Inicio de sesión para la cocina (una lección posterior).
+- Fotos reales del menú en S3 (Nivel 8).
+
+## 4 · Restricciones
+
+- Todo en español, pensado primero para un teléfono de 360 px de ancho.
+- Node.js 18 o más nuevo, **sin dependencias**.
+- Cumple el [contrato de la app](./docs/contrato-app.md): puerto por `PORT`, `GET /health`, configuración solo por variables de entorno, logs en JSON, semilla del menú, apagado limpio.
+- Ningún secreto en el código ni en el repositorio.
+- Corre en un solo servidor EC2 en el Mundo 1; los datos viven en archivos JSON en `DATA_DIR`.
+
+## 5 · Decisiones (y por qué)
+
+| Decisión | Por qué | Lo que cuesta |
+|---|---|---|
+| **Monolito modular**: un solo proceso con tres módulos (menú, pedidos, clientes) que solo se hablan por funciones públicas. | Dos personas, una sucursal: un solo despliegue es lo más simple de operar. Los módulos separados permiten partirlo después (Mundo 4) sin reescribir. | Si el servidor cae, cae todo. |
+| **El acceso a datos en un solo archivo** (`src/lib/store.js`). | Pasar de archivos a RDS (Nivel 5) cambia ese archivo, no la app. | Archivos JSON no aguantan dos servidores a la vez. |
+| **El precio sale del menú del servidor**, nunca del navegador. | Nadie puede pedir tacos a $1 editando la página. | — |
+| **WhatsApp como segunda puerta**, con un enlace `wa.me` y el texto ya armado. | Los clientes ya piden así; no hay que integrar nada ni guardar un número en el código. | Ese pedido no entra al tablero de cocina. |
+| **Mapa con mosaicos de OpenStreetMap**, sin librería. | Carga en cualquier navegador, sin llaves ni costo. | Hay que citar a OpenStreetMap. |
+| **La cocina sin inicio de sesión** en el Mundo 1. | Para aprender a protegerla después, con su propia lección. | Cualquiera con la dirección puede avanzar pedidos. |
+
+## 6 · Reglas
+
+- Un pedido tiene de 1 a 30 líneas; cada línea, de 1 a 20 piezas de un platillo del menú.
+- Nombre obligatorio (hasta 80 caracteres) y teléfono de al menos 8 dígitos. Un mismo teléfono es el mismo cliente.
+- Sucursal: solo `Centro`.
+- Estados:
+  - **Para recoger:** Confirmado → En preparación → Listo para recoger → Recogido.
+  - **A domicilio:** Confirmado → En preparación → Recogido (por el repartidor) → En camino → Entregado.
+  - Un pedido terminado no avanza más (`409`).
+
+## 7 · Datos
+
+| Entidad | Campos |
+|---|---|
+| Platillo | `id`, `name`, `price` (pesos, entero), `category`, `description` |
+| Cliente | `id`, `name`, `phone`, `createdAt` |
+| Pedido | `id` (8 caracteres), `customerId`, `customerName`, `lines` [`{ id, name, qty, price }`], `total`, `mode` (`recoger` o `entrega`), `branch`, `status`, `history` [`{ status, at }`], `createdAt` |
+
+**Menú inicial (13 platillos):** tacos al pastor 75, de suadero 75, campechanos 80 · quesadilla de queso 60, gringa 90, guacamole con totopos 95, nachos con queso 120, enchiladas verdes 130 · agua de horchata 35, agua de jamaica 35 · margarita de limón 120, michelada 95, cerveza artesanal 70.
+
+## 8 · API
+
+| Método y ruta | Qué hace |
+|---|---|
+| `GET /health` | `200 { ok, uptimeSeconds }`. Lo usan Archie y el balanceador. |
+| `GET /version` | La versión que corre (`APP_VERSION`). |
+| `GET /api/menu` | El menú. |
+| `POST /api/orders` | Crea un pedido: `{ customer: { name, phone }, mode, branch, items: [{ id, qty }] }` → `201` con el pedido. |
+| `GET /api/orders` | Los últimos 50 pedidos, el más nuevo primero. |
+| `GET /api/orders/:id` | Un pedido. |
+| `POST /api/orders/:id/advance` | Lo pasa al siguiente estado. |
+
+Los errores responden JSON con un mensaje en español y el código correcto (`400`, `404`, `409`); un `500` no muestra detalles internos.
+
+## 9 · Criterios de aceptación
+
+La v1 está lista cuando todo esto se cumple. Cada punto se puede comprobar.
+
+- [ ] `npm test` pasa: crea un pedido, lo avanza y rechaza un pedido vacío; revisa el contrato.
+- [ ] `GET /api/menu` devuelve los 13 platillos, también si la semilla corre dos veces.
+- [ ] Un pedido para recoger y uno a domicilio recorren todos sus estados desde la cocina, y el cliente ve cada cambio sin recargar.
+- [ ] Un platillo que no existe, una cantidad de 0 o un teléfono corto responden `400` con un mensaje claro.
+- [ ] Con el carrito vacío, «Confirmar pedido» y «Pedir por WhatsApp» avisan en vez de enviar.
+- [ ] «Pedir por WhatsApp» abre un mensaje con los platillos, el total, el modo y el nombre.
+- [ ] El mapa muestra la sucursal y «Cómo llegar» abre las indicaciones.
+- [ ] Todo se ve bien en un teléfono de 360 px y en modo oscuro.
+- [ ] Desplegada con la ruta de Archie, `GET /health` responde `200` desde internet.
+
+## 10 · Cómo usar este spec con tu agente
+
+> Lee `SPEC.md` y `docs/contrato-app.md`. Antes de escribir código, dime en 5 líneas cómo vas a organizar los módulos y qué variables de entorno vas a leer, y señala cualquier punto del spec que no esté claro. Después construye la app, su prueba automática y un README. Al terminar, recorre los criterios de aceptación uno por uno y dime cuáles cumpliste y cómo lo comprobaste. No pongas ningún secreto en el código.
+
+Para un cambio: primero propón el cambio al spec (qué sección, qué línea, por qué), y solo cuando lo aceptemos, cambia el código.

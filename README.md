@@ -1,5 +1,7 @@
 # Tacos La Nube · la app de pedidos de Maya y Mia
 
+> Empieza por [`SPEC.md`](SPEC.md): dice qué hace esta app, por qué está hecha así y cómo saber que funciona.
+
 La app del curso **Nube, pieza por pieza**. Empieza como un **monolito modular**: una sola app que se despliega en un servidor EC2 (Mundo 1), con tres módulos que no se tocan por dentro:
 
 | Módulo | Qué hace | Cuando crezca la cadena |
@@ -41,4 +43,4 @@ npm test           # prueba de humo y prueba del contrato
 ## El contrato y la especificación
 
 - [`docs/contrato-app.md`](docs/contrato-app.md): lo que toda app del curso debe cumplir (puerto, `/health`, variables de entorno, logs en JSON, semilla, API mínima, sin estado, apagado limpio). La prueba de humo de Archie lo revisa antes de desplegar.
-- [`docs/spec-taqueria.md`](docs/spec-taqueria.md): la especificación pública de la app, para quien elija construirla con su agente («Constrúyela tú»).
+- [`SPEC.md`](SPEC.md): **el spec de la app** (objetivo, alcance, restricciones, decisiones y criterios de aceptación). La app sigue al spec: un cambio empieza por el spec. Es también lo que le das a tu agente si eliges construirla tú («Constrúyela tú»).
