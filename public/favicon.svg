@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Tacos La Nube: the logo simplified for a browser tab (pink disc, cream cloud, taco). -->
+  <circle cx="32" cy="32" r="32" fill="#E4007C"/>
+  <path d="M13 41 a8 8 0 0 1 2.5-15.5 a11 11 0 0 1 20-4.5 a8.5 8.5 0 0 1 13.5 6.5 a7 7 0 0 1-1 13.5 z" fill="#FFF6E5"/>
+  <circle cx="24" cy="38" r="3.4" fill="#C2462B"/><circle cx="31" cy="36.5" r="3.6" fill="#D85A2E"/><circle cx="38" cy="38" r="3.4" fill="#A8381F"/>
+  <path d="M15 40.5 H49 A17 11.5 0 0 1 15 40.5 Z" fill="#F6C75A"/>
+  <path d="M15 40.5 A17 11.5 0 0 0 49 40.5" fill="none" stroke="#D9982F" stroke-width="1.6"/>
+</svg>

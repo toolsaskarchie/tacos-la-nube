@@ -8,7 +8,7 @@
 # APP_URL points at a release tarball of this repository (set by the golden path).
 # ORDER_MODE comes from Parameter Store on every start (Level 3: whatsapp, Level 4: online).
 set -euxo pipefail
-APP_URL="${APP_URL:-https://github.com/toolsaskarchie/tacos-la-nube/archive/refs/tags/v1.3.1.tar.gz}"
+APP_URL="${APP_URL:-https://github.com/toolsaskarchie/tacos-la-nube/archive/refs/tags/v1.3.2.tar.gz}"
 ORDER_MODE_PARAM="${ORDER_MODE_PARAM:-/tacos-la-nube/order-mode}"
 ORDER_MODE_DEFAULT="${ORDER_MODE_DEFAULT:-whatsapp}"
 SITE_DOMAIN="${SITE_DOMAIN:-}"

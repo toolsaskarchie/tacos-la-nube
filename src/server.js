@@ -13,7 +13,7 @@ const PORT = Number(process.env.PORT || 8080);
 // Configuration, not code: in AWS it comes from Parameter Store and changes with a restart.
 const ORDER_MODE = process.env.ORDER_MODE === 'whatsapp' ? 'whatsapp' : 'online';
 const PUBLIC = join(process.cwd(), 'public');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 const started = Date.now();
 // Which build is running: set APP_VERSION at deploy; the package version is the fallback.
 const VERSION = process.env.APP_VERSION || JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')).version;

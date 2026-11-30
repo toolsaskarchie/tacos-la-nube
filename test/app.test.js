@@ -13,6 +13,11 @@ test('order flow', async () => {
   const base = `http://127.0.0.1:${port}`;
   try {
     assert.equal((await (await fetch(`${base}/health`)).json()).ok, true);
+    for (const [path, type] of [['/favicon.svg', 'image/svg+xml'], ['/favicon.ico', 'image/x-icon'], ['/apple-touch-icon.png', 'image/png']]) {
+      const f = await fetch(`${base}${path}`);
+      assert.equal(f.status, 200, path);
+      assert.equal(f.headers.get('content-type'), type, path);
+    }
     const menu = await (await fetch(`${base}/api/menu`)).json();
     assert.ok(menu.length > 0);
     const r = await fetch(`${base}/api/orders`, { method: 'POST', headers: { 'content-type': 'application/json' },

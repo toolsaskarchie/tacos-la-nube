@@ -28,6 +28,7 @@ Hoy todo llega por WhatsApp. La app crece en dos pasos, con el mismo código y u
 3. **Visítanos.** Debajo del pedido: dirección (Tulum, Quintana Roo), horario, un mapa de Google Maps con la sucursal y un botón «Cómo llegar».
 4. **Estado del pedido** (`/?pedido=<id>`), con `ORDER_MODE=online`. Los pasos del pedido, el actual resaltado y la hora de cada cambio. Se actualiza solo.
 5. **Cocina** (`/cocina.html`), con `ORDER_MODE=online`. Tablero en tres columnas (Nuevos, En preparación, Listos y en camino). Cada pedido muestra su modo, los minutos que lleva y un botón para el siguiente paso. Se actualiza solo.
+6. **Ícono de la pestaña.** El logo de Tacos La Nube, simplificado para verse a 16 px (disco rosa, nube y taco): `favicon.svg`, `favicon.ico` (16, 32 y 48 px) y `apple-touch-icon.png` (180 px) para guardar la página en el teléfono. Igual en `/` y en `/cocina.html`.
 
 **No entra en la v1** (llega en versiones siguientes del curso):
 
@@ -109,6 +110,7 @@ La v1 está lista cuando todo esto se cumple. Cada punto se puede comprobar.
 - [ ] Con `ORDER_MODE=whatsapp`, la página muestra solo el menú y «Pide por WhatsApp», no pide nombre ni teléfono, y `POST /api/orders` responde `404`.
 - [ ] Al cambiar `ORDER_MODE` a `online` y reiniciar la app, sin tocar el código, aparecen «Confirmar pedido», el estado del pedido y la cocina.
 - [ ] Todo se ve bien en un teléfono de 360 px y en modo oscuro.
+- [ ] La pestaña muestra el ícono de Tacos La Nube: `/favicon.svg`, `/favicon.ico` y `/apple-touch-icon.png` responden `200` con su tipo.
 - [ ] Desplegada con la ruta de Archie, `GET /health` responde `200` desde internet.
 
 ## 10 · Cómo usar este spec con tu agente
